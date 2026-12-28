@@ -1,0 +1,27 @@
+{
+  "name": "overleaf-overlay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marks grammar and writing mistakes in the Overleaf editor.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "test:browser": "npm run build && node test/browser/run.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "harper.js": "^3.2.0"
+  }
+}

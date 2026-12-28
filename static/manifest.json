@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Overleaf Overlay",
+  "version": "0.1.0",
+  "description": "Marks grammar and writing mistakes in the Overleaf editor. Your text never leaves your computer.",
+  "minimum_chrome_version": "111",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.overleaf.com/project*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.overleaf.com/project*"],
+      "js": ["editor.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
