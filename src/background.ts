@@ -4,7 +4,7 @@ import {
   LocalLinter,
   SuggestionKind,
 } from 'harper.js'
-import type { CheckRequest, Finding, Suggestion } from './messages.ts'
+import type { Answer, Finding, Request, Suggestion } from './messages.ts'
 
 const ACTIONS: Record<SuggestionKind, Suggestion['action']> = {
   [SuggestionKind.Replace]: 'replace',
@@ -59,14 +59,35 @@ async function check(text: string): Promise<Finding[]> {
   })
 }
 
-chrome.runtime.onMessage.addListener(
-  (request: CheckRequest, _sender, respond) => {
-    if (request.type !== 'overleaf-overlay:check') return
-    ;(async () => {
+/** Every ignored mistake has its own entry, so tabs cannot undo each other. */
+const IGNORED_PREFIX = 'ignored:'
+
+async function handle(request: Request): Promise<unknown> {
+  switch (request.action) {
+    case 'check': {
       const results: Finding[][] = []
-      for (const text of request.texts) results.push(await check(text))
-      return { results }
-    })().then(respond, error => respond({ error: String(error) }))
-    return true // the response is sent asynchronously
+      for (const text of request.input) results.push(await check(text))
+      return results
+    }
+    case 'loadIgnored':
+      return Object.keys(await chrome.storage.local.get(null))
+        .filter(key => key.startsWith(IGNORED_PREFIX))
+        .map(key => key.slice(IGNORED_PREFIX.length))
+    case 'ignore':
+      await chrome.storage.local.set({ [IGNORED_PREFIX + request.input]: true })
+      return null
+    case 'unignore':
+      await chrome.storage.local.remove(IGNORED_PREFIX + request.input)
+      return null
+  }
+}
+
+chrome.runtime.onMessage.addListener(
+  (request: Request, _sender, respond: (answer: Answer) => void) => {
+    handle(request).then(
+      output => respond({ output }),
+      error => respond({ error: String(error) })
+    )
+    return true // the answer is sent asynchronously
   }
 )

@@ -12,16 +12,29 @@ export interface Suggestion {
   text: string
 }
 
-export interface CheckRequest {
-  type: 'overleaf-overlay:check'
-  id: number
-  texts: string[]
+/** What the editor script can ask the background script to do. */
+export interface Actions {
+  /** The result has one entry per text. */
+  check: { input: string[]; output: Finding[][] }
+  loadIgnored: { input: null; output: string[] }
+  ignore: { input: string; output: null }
+  unignore: { input: string; output: null }
 }
 
-/** `results` has one entry per text in the request. */
-export interface CheckResponse {
-  type: 'overleaf-overlay:result'
+export type Request = {
+  [A in keyof Actions]: { action: A; input: Actions[A]['input'] }
+}[keyof Actions]
+
+export type Answer = { output: unknown } | { error: string }
+
+export type RequestMessage = {
+  type: 'overleaf-overlay:request'
   id: number
-  results?: Finding[][]
-  error?: string
+  request: Request
+}
+
+export type AnswerMessage = {
+  type: 'overleaf-overlay:answer'
+  id: number
+  answer: Answer
 }

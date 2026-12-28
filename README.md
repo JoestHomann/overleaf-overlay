@@ -10,8 +10,10 @@ so your text never leaves your computer.
 - Orange underline: style
 
 LaTeX commands, formulas, citations, comments, code and tables are not checked.
-Only the marks exist so far. Clicking a mark to apply or ignore a suggestion is
-the next step.
+
+Click a mark to see the suggestions. **Apply** changes the text, and undo takes
+it back. **Ignore** hides a misspelled word in all documents, and any other
+mistake only in that place. Ignored mistakes are stored in the browser.
 
 ## Install (Chrome or Edge)
 
@@ -40,10 +42,15 @@ npm run test:browser   # the built extension in Chromium, with a stand-in editor
 | File | Job |
 | --- | --- |
 | `src/editor.ts` | Adds the marks to Overleaf's editor. The only file that depends on Overleaf. |
+| `src/popup.ts` | The box with the suggestions. |
+| `src/marks.ts` | Decides what to mark, what is ignored, and what a suggestion changes. |
 | `src/latex.ts` | Turns LaTeX into plain text and maps mistakes back to the source. |
 | `src/checker.ts` | Sends changed paragraphs to the checker and remembers the results. |
 | `src/bridge.ts` | Connects the page to the extension's background script. |
-| `src/background.ts` | Runs Harper. |
+| `src/background-client.ts` | Sends requests over that connection. |
+| `src/background.ts` | Runs Harper and stores what is ignored. |
+
+The icon is `design/icon.svg`. Run `npm run icons` after changing it.
 
 The extension uses Overleaf's `UNSTABLE_editor:extensions` event, which
 Overleaf does not officially support. If marks disappear after an Overleaf

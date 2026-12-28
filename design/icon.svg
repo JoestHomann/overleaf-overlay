@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- The wavy line under a mistake, which turns into a check mark. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14804a"/>
+      <stop offset="1" stop-color="#07522c"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#ground)"/>
+  <g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 74 Q29 54 38 74 T56 74" stroke="#ff9d85"/>
+    <path d="M56 74 L70 92 L106 40" stroke="#fff"/>
+  </g>
+</svg>

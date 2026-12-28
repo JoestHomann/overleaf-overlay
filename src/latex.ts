@@ -504,12 +504,15 @@ function blankComments(source: string): string {
  * Finds where a mistake is in the source. Returns null when the mistake
  * touches LaTeX that the checker did not see, because it is then most likely
  * a false alarm and could not be replaced safely.
+ *
+ * `from` and `to` leave out spaces at the ends of the mistake. `editFrom` and
+ * `editTo` include them, for suggestions that change the spacing.
  */
 export function locate(
   source: string,
   paragraph: Paragraph,
   finding: Pick<Finding, 'from' | 'to'>
-): { from: number; to: number } | null {
+): { from: number; to: number; editFrom: number; editTo: number } | null {
   const { text, standIn } = paragraph
   let { from, to } = finding
   while (from < to && text[from] === ' ') from++
@@ -527,8 +530,13 @@ export function locate(
     if (standIn[i]) return null
   }
 
-  const start = paragraph.from[from]!
-  const end = paragraph.to[to - 1]!
-  const original = source.slice(start, end).replace(/[\s~]+/g, ' ')
-  return original === text.slice(from, to) ? { from: start, to: end } : null
+  const sourceRange = (first: number, end: number) => {
+    const range = { from: paragraph.from[first]!, to: paragraph.to[end - 1]! }
+    const original = source.slice(range.from, range.to).replace(/[\s~]+/g, ' ')
+    return original === text.slice(first, end) ? range : null
+  }
+  const marked = sourceRange(from, to)
+  if (!marked) return null
+  const edited = sourceRange(finding.from, finding.to) ?? marked
+  return { ...marked, editFrom: edited.from, editTo: edited.to }
 }

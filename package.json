@@ -1,11 +1,12 @@
 {
   "name": "overleaf-overlay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Marks grammar and writing mistakes in the Overleaf editor.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "icons": "node scripts/icons.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
     "test:browser": "npm run build && node test/browser/run.mjs"
