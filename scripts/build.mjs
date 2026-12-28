@@ -3,13 +3,19 @@ import { cp, mkdir, rm } from 'node:fs/promises'
 
 await rm('dist', { recursive: true, force: true })
 await mkdir('dist')
+const options = { outdir: 'dist', bundle: true, target: 'chrome111' }
 await build({
-  entryPoints: ['src/background.ts', 'src/bridge.ts', 'src/editor.ts'],
-  outdir: 'dist',
-  bundle: true,
+  ...options,
+  entryPoints: ['src/background.ts'],
   format: 'esm',
-  target: 'chrome111',
   external: ['fs'], // only reached when Harper runs in Node
+})
+await build({
+  ...options,
+  entryPoints: ['src/bridge.ts', 'src/editor.ts'],
+  // These run as plain scripts. Without a function around them, their
+  // variables would become globals of Overleaf's page and break it.
+  format: 'iife',
 })
 await cp('static', 'dist', { recursive: true })
 await cp(

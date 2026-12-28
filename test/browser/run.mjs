@@ -15,6 +15,16 @@ const bundle = await build({
   write: false,
 })
 const html = `<!doctype html><meta charset="utf-8"><title>Editor</title>
+<script>
+  // Runs after the extension's scripts, so compare with an untouched window.
+  const frame = document.createElement('iframe')
+  document.documentElement.append(frame)
+  const clean = new Set(Object.getOwnPropertyNames(frame.contentWindow))
+  window.addedGlobals = Object.getOwnPropertyNames(window).filter(
+    name => !clean.has(name) && !/^\\d+$/.test(name)
+  )
+  frame.remove()
+</script>
 <style>body{font:16px sans-serif;margin:24px;max-width:800px}</style>
 <body>
 <script type="text/plain" id="source">${sample}</script>
@@ -57,6 +67,11 @@ try {
   assert.equal(found.filter(word => word === 'recieve').length, 1)
   assert.equal(found.filter(word => word === 'teh').length, 1)
   if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT })
+
+  // The page's own globals stay as they are. A stray `CSS` variable once
+  // broke Overleaf's PDF preview.
+  assert.deepEqual(await page.evaluate(() => window.addedGlobals), [])
+  assert.ok(await page.evaluate(() => CSS.supports('color', 'red')))
 
   // Clicking a mark shows the suggestion, and Apply changes the text.
   const popup = page.locator('.oo-popup')

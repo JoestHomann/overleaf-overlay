@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Overleaf Overlay",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Marks grammar and writing mistakes in the Overleaf editor. Your text never leaves your computer.",
   "minimum_chrome_version": "111",
   "icons": {
